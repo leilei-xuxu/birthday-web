@@ -1,0 +1,188 @@
+/* ============================================================
+   Intro overlay — layered photo backdrops + paced text
+   ============================================================ */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0a0506;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease, visibility 1s;
+}
+
+.intro-overlay.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Layered photo backdrop — warm-gradient placeholders that cross-fade */
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  mix-blend-mode: multiply;
+}
+.intro-layer.show { opacity: 0.55; }
+
+.intro-photo {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 220px;
+  height: 270px;
+  margin-left: -110px;
+  margin-top: -135px;
+  border-radius: 12px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 6px #FFFAF3,
+    inset 0 0 0 7px rgba(58, 47, 38, 0.18);
+  opacity: 0;
+  transform: rotate(-6deg) scale(0.9);
+  transition: opacity 1.8s ease, transform 1.8s ease;
+  filter: blur(1.5px);
+}
+.intro-photo.show { opacity: 0.42; }
+.intro-photo[data-step="1"].show { transform: rotate(-3deg) scale(1); }
+.intro-photo[data-step="2"].show { transform: rotate(2deg) scale(1); }
+.intro-photo[data-step="3"].show { transform: rotate(-2deg) scale(1); }
+.intro-photo[data-step="4"].show { transform: rotate(3deg) scale(1); }
+.intro-photo[data-step="5"].show { transform: rotate(-1deg) scale(1); }
+.intro-photo[data-step="6"].show { transform: rotate(2deg) scale(1); }
+.intro-photo[data-step="7"].show { transform: rotate(-2deg) scale(1); }
+.intro-photo[data-step="8"].show { transform: rotate(0deg) scale(1.05); }
+
+.intro-photo-caption {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #FFFAF3;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* paper-grain wash so text always has a soft floor to sit on */
+.intro-grain {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(10, 5, 6, 0.85) 0%, transparent 75%),
+    radial-gradient(ellipse at 50% 0%, rgba(10, 5, 6, 0.6) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.intro-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  color: var(--cream);
+}
+
+.intro-line {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transform: translateY(14px);
+  margin: 1.4rem 0;
+  transition: opacity 1.6s ease, transform 1.6s ease;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.intro-line--en {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--amber);
+  letter-spacing: 0.18em;
+}
+
+.intro-line.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.intro-line--en.show { opacity: 0.9; }
+
+.intro-final {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  margin-top: 2.4rem;
+  letter-spacing: 0.18em;
+}
+
+.intro-name {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--rose);
+  font-size: 2.4rem;
+  letter-spacing: 0.4em;
+  padding-left: 0.4em;
+  text-shadow: 0 2px 18px rgba(232, 166, 161, 0.35);
+}
+
+/* the final emotional line — slow exhale, soft glow */
+.intro-program {
+  margin-top: 2.6rem;
+  font-family: var(--font-script);
+  font-size: 1.3rem;
+  color: rgba(253, 246, 234, 0.92);
+  letter-spacing: 0.22em;
+  position: relative;
+  display: inline-block;
+  padding: 0.3em 1.1em;
+}
+.intro-program::before {
+  content: "";
+  position: absolute;
+  inset: -10px -20px;
+  background: radial-gradient(ellipse at center, rgba(232, 166, 161, 0.22) 0%, transparent 70%);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+.intro-program.show::before { opacity: 1; }
+
+.intro-skip {
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  right: 2rem;
+  color: var(--cream);
+  opacity: 0.4;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  transition: opacity 0.3s;
+  z-index: 3;
+}
+.intro-skip:hover,
+.intro-skip:focus {
+  opacity: 0.85;
+}
+
+@media (max-width: 380px) {
+  .intro-line { font-size: 1.5rem; }
+  .intro-final { font-size: 2.2rem; }
+  .intro-name { font-size: 2rem; }
+  .intro-photo { width: 180px; height: 220px; margin-left: -90px; margin-top: -110px; }
+}

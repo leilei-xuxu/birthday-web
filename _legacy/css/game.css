@@ -1,0 +1,586 @@
+/* ============================================================
+   Game shell + DOM chrome layered over Phaser canvas
+   ============================================================ */
+.game-body {
+  background: var(--night);
+  color: var(--cream);
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  font-family: var(--font-display);
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at center, #2A2018 0%, var(--night) 65%, #08020F 100%);
+}
+
+#game-container canvas {
+  display: block !important;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  max-width: 100vw;
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
+#game-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  letter-spacing: 0.4em;
+  color: var(--amber);
+  pointer-events: none;
+  font-size: 1.05rem;
+}
+
+#game-loading.hide { display: none; }
+
+.game-back {
+  position: fixed;
+  top: max(0.9rem, env(safe-area-inset-top));
+  left: max(0.9rem, env(safe-area-inset-left));
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  font-size: 1.2rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ============================================================
+   HUD — sits on top of canvas
+   ============================================================ */
+#game-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  color: var(--cream);
+}
+
+#game-overlay .overlay-frame {
+  position: relative;
+  width: min(100vw, 360px);
+  height: min(100vh, 640px);
+  pointer-events: none;
+}
+
+/* HP pip bar */
+.hud-hp {
+  position: absolute;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 12, 9, 0.55);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cream);
+  letter-spacing: 0.16em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.hud-hp .hp-pip {
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(180deg, #E8A6A1 0%, #C97064 100%);
+  clip-path: polygon(50% 15%, 61% 5%, 75% 5%, 90% 20%, 90% 35%, 50% 80%, 10% 35%, 10% 20%, 25% 5%, 39% 5%);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+.hud-hp .hp-pip.empty {
+  background: #4A3A2E;
+  opacity: 0.5;
+}
+
+/* Stage / level chip */
+.hud-stage {
+  position: absolute;
+  top: max(0.7rem, env(safe-area-inset-top));
+  right: 0.7rem;
+  background: rgba(15, 12, 9, 0.55);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cream);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.hud-stage strong {
+  color: var(--amber);
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+/* boss HP bar — appears when boss is alive */
+.hud-boss {
+  position: absolute;
+  top: 2.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78%;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+.hud-boss.show { display: flex; }
+.hud-boss .boss-name {
+  font-family: var(--font-script);
+  font-size: 1rem;
+  text-align: center;
+  color: var(--rose);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.hud-boss .boss-bar {
+  height: 7px;
+  background: rgba(15, 12, 9, 0.6);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 166, 161, 0.4);
+}
+.hud-boss .boss-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #C97064 0%, #E8A6A1 100%);
+  transition: width 0.25s ease;
+}
+
+/* ally drop toast */
+.drop-toast-wrap {
+  position: absolute;
+  bottom: 8.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+.drop-toast {
+  background: rgba(232, 166, 161, 0.95);
+  color: #3A2F26;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-script);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  animation: toast-rise 1.8s ease-out forwards;
+}
+@keyframes toast-rise {
+  0% { opacity: 0; transform: translateY(12px); }
+  18% { opacity: 1; transform: translateY(0); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+
+/* xp pill */
+.hud-xp {
+  position: absolute;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 12, 9, 0.55);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--cream);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.hud-xp .xp-bar {
+  width: 80px;
+  height: 4px;
+  background: rgba(255, 250, 243, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.hud-xp .xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #E0B36A 0%, #FDF6EA 100%);
+  transition: width 0.25s ease;
+}
+
+/* ============================================================
+   Boss intro splash card — slides in from right
+   ============================================================ */
+.boss-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84%;
+  max-width: 300px;
+  background: linear-gradient(135deg, rgba(58, 47, 38, 0.96) 0%, rgba(107, 47, 40, 0.96) 100%);
+  border: 2px solid var(--rose-deep);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  color: var(--cream);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  z-index: 130;
+  transform: translate(-50%, -50%) translateX(40px);
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+.boss-card.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateX(0);
+}
+.boss-card .label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.boss-card .name {
+  font-family: var(--font-script);
+  font-size: 2rem;
+  margin: 4px 0;
+  color: var(--cream);
+  letter-spacing: 0.05em;
+}
+.boss-card .stage {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--sage);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.boss-card .flavor {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin-top: 12px;
+  color: var(--cream);
+  border-left: 2px solid var(--rose-deep);
+  padding-left: 10px;
+}
+
+/* ============================================================
+   Stage page-turn banner
+   ============================================================ */
+.stage-curl {
+  position: absolute;
+  inset: 0;
+  z-index: 125;
+  background: linear-gradient(135deg, rgba(58, 47, 38, 0.96) 0%, rgba(107, 47, 40, 0.92) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--cream);
+  font-family: var(--font-script);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: bottom right;
+  animation: page-turn-in 0.7s ease forwards;
+}
+.stage-curl.leaving { animation: page-turn-out 0.7s ease forwards; }
+.stage-curl .ch {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.stage-curl .nm {
+  font-size: 2.2rem;
+  margin-top: 6px;
+  letter-spacing: 0.1em;
+}
+.stage-curl .sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--sage);
+  margin-top: 6px;
+  text-transform: uppercase;
+}
+@keyframes page-turn-in {
+  0% { opacity: 0; transform: rotate(-8deg) translateY(40px); }
+  100% { opacity: 1; transform: rotate(0deg) translateY(0); }
+}
+@keyframes page-turn-out {
+  0% { opacity: 1; transform: rotate(0); }
+  100% { opacity: 0; transform: rotate(8deg) translate(40px, -30px); }
+}
+
+/* ============================================================
+   Upgrade pick screen — 3 cards, slide up from bottom
+   ============================================================ */
+.upgrade-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 12, 9, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 140;
+  padding: 1rem;
+  pointer-events: auto;
+  animation: fadeIn 0.3s ease forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.upgrade-overlay h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--cream);
+  margin-bottom: 4px;
+  letter-spacing: 0.18em;
+  font-weight: 400;
+}
+.upgrade-overlay .sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 18px;
+}
+.upgrade-cards {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 0.6rem;
+}
+.upgrade-card {
+  width: 96px;
+  padding: 14px 8px;
+  background: linear-gradient(180deg, var(--cream) 0%, #F5E9DC 100%);
+  border: 2px solid var(--rose-deep);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--ink);
+  transform: translateY(40px);
+  opacity: 0;
+  animation: cardSlide 0.5s ease forwards;
+}
+.upgrade-card:nth-child(1) { animation-delay: 0.05s; }
+.upgrade-card:nth-child(2) { animation-delay: 0.18s; }
+.upgrade-card:nth-child(3) { animation-delay: 0.31s; }
+@keyframes cardSlide {
+  to { transform: translateY(0); opacity: 1; }
+}
+.upgrade-card:active {
+  transform: scale(0.96);
+  transition: transform 0.1s;
+}
+.upgrade-card .ic {
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+  color: var(--rose-deep);
+  font-family: var(--font-display);
+}
+.upgrade-card .nm {
+  font-family: var(--font-script);
+  font-size: 1.05rem;
+  color: var(--rose-deep);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+.upgrade-card .ds {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-2);
+  margin-top: 6px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   Victory / defeat end screens (full overlay)
+   ============================================================ */
+.end-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.4rem;
+  gap: 8px;
+  font-family: var(--font-display);
+  pointer-events: auto;
+  animation: fadeIn 0.5s ease forwards;
+}
+.end-screen.win {
+  background: radial-gradient(ellipse at 50% 30%, rgba(232, 166, 161, 0.4) 0%, rgba(15, 12, 9, 0.95) 80%);
+}
+.end-screen.lose {
+  background: rgba(15, 12, 9, 0.93);
+}
+.end-screen .label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.end-screen.lose .label { color: var(--rose-deep); }
+.end-screen .title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  color: var(--cream);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+.end-screen .script {
+  font-family: var(--font-script);
+  font-size: 1.4rem;
+  color: var(--rose);
+  margin-top: 6px;
+}
+.end-screen .stats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--sage);
+  letter-spacing: 0.18em;
+  margin-top: 8px;
+}
+.end-screen .end-btn {
+  margin-top: 1.4rem;
+  background: var(--rose-deep);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  padding: 12px 22px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(140, 63, 54, 0.42);
+  cursor: pointer;
+}
+.end-screen .end-btn-ghost {
+  background: transparent;
+  border: 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Curtain reveal — fires when player wins, then slides off to letter
+   ============================================================ */
+.unlock-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 145;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: hidden;
+}
+.unlock-curtain .curtain-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #FDF6EA 0%, #E8A6A1 60%, transparent 100%);
+  animation: curtain-flash 1s ease-out forwards;
+  z-index: 4;
+}
+.unlock-curtain .curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(90deg,
+      #6B2F28 0 14px, #8C3F36 14px 28px,
+      #A85248 28px 42px, #8C3F36 42px 56px),
+    linear-gradient(180deg, #8C3F36 0%, #5A241F 100%);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
+}
+.unlock-curtain .curtain.l { left: 0; animation: curtain-l 1.4s 0.9s cubic-bezier(0.6, 0.05, 0.3, 1) forwards; }
+.unlock-curtain .curtain.r { right: 0; animation: curtain-r 1.4s 0.9s cubic-bezier(0.6, 0.05, 0.3, 1) forwards; }
+.unlock-curtain .curtain-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--cream);
+  background: radial-gradient(ellipse at center, #2A2018 0%, var(--night) 90%);
+  animation: curtain-content 0.8s 1.6s ease-out backwards;
+}
+.unlock-curtain .unlock-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--rose);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.unlock-curtain .unlock-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  color: var(--cream);
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.unlock-curtain .unlock-script {
+  font-family: var(--font-script);
+  font-size: 1.3rem;
+  color: var(--rose);
+  margin-top: 6px;
+}
+.unlock-curtain .unlock-stamp {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  z-index: 6;
+  animation: curtain-content 0.5s 2.2s ease-out backwards;
+}

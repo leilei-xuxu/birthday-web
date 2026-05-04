@@ -1,0 +1,8 @@
+.DS_Store
+
+# Keep original full-size phone exports local. The website uses the web-*.jpg copies.
+photos/*
+!photos/web-*.jpg
+
+# Local scratch files
+*.log

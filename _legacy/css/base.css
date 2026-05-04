@@ -1,0 +1,328 @@
+/* ============================================================
+   致 程序 · base tokens
+   warm rose / amber / sage on cream — handmade letter feel
+   ============================================================ */
+
+:root {
+  /* warm muted palette */
+  --bg: #FBF3EC;
+  --bg-2: #F5E9DC;
+  --paper: #FFFAF3;
+  --cream: #FDF6EA;
+  --cream-soft: #FFFAF3;
+  --cream-darker: #ECDCC4;
+
+  --ink: #3A2F26;
+  --ink-2: #6B5A4A;
+  --ink-3: #998472;
+  --ink-muted: #6B5A4A;
+
+  --rose: #E8A6A1;
+  --rose-deep: #C97064;
+  --rose-deeper: #8C3F36;
+  --terracotta: #C97064;
+  --amber: #E0B36A;
+  --amber-deep: #B8853F;
+  --gold: #E0B36A;
+  --sage: #A8C0A0;
+  --sage-deep: #6E8A66;
+
+  --line: rgba(58, 47, 38, 0.12);
+
+  /* night palette (game) */
+  --night: #15110C;
+  --night-2: #1F1A14;
+  --night-3: #2A2018;
+  --sunset-1: #C97064;
+  --sunset-2: #E0B36A;
+  --sunset-3: #E8A6A1;
+  --teal: #6E8A66;
+
+  /* fonts: handwritten Chinese display + soft body + script English */
+  --font-display: "ZCOOL KuaiLe", "Ma Shan Zheng", "LXGW WenKai", "Noto Serif SC", "Songti SC", serif;
+  --font-script: "Ma Shan Zheng", "ZCOOL KuaiLe", "LXGW WenKai", cursive;
+  --font-body: "LXGW WenKai", "Noto Serif SC", "Songti SC", "PingFang SC", "Hiragino Sans GB", serif;
+  --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-zh-serif: "Noto Serif SC", "LXGW WenKai", "Songti SC", serif;
+  --font-en: "Caveat", "Cormorant Garamond", "Kalam", cursive;
+  --font-en-serif: "Cormorant Garamond", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img { max-width: 100%; display: block; }
+
+[hidden] { display: none !important; }
+
+/* ============================================================
+   Type primitives (used across hub, intro, game chrome)
+   ============================================================ */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+}
+.h-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.h-en {
+  font-family: var(--font-en);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   Paper — handwritten card surface
+   ============================================================ */
+.paper {
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 22px 20px;
+  position: relative;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 8px 24px rgba(58, 47, 38, 0.06),
+    0 1px 2px rgba(58, 47, 38, 0.04);
+}
+.paper-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 86px;
+  height: 22px;
+  background: rgba(232, 166, 161, 0.55);
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(58, 47, 38, 0.08);
+}
+
+.placeholder {
+  color: var(--ink-3);
+  font-style: italic;
+  opacity: 0.7;
+  padding: 1.4em 1em;
+  border: 1px dashed currentColor;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.85rem;
+  background:
+    repeating-linear-gradient(135deg,
+      rgba(184, 133, 63, 0.10) 0 8px,
+      rgba(184, 133, 63, 0.04) 8px 16px),
+    var(--cream);
+}
+
+/* ============================================================
+   听蕾蕾保平安 · calligraphy seal stamp (used by hub + game footers)
+   ============================================================ */
+.seal-stamp {
+  display: flex;
+  justify-content: center;
+  padding: 28px 22px 18px;
+  position: relative;
+}
+.seal-stamp::before,
+.seal-stamp::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  width: 64px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+.seal-stamp::before { left: 22px; }
+.seal-stamp::after { right: 22px; }
+
+.seal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 250, 243, 0.4) 0%, transparent 50%),
+    linear-gradient(135deg, #C97064 0%, #8C3F36 100%);
+  color: #FDF6EA;
+  border-radius: 4px;
+  position: relative;
+  box-shadow:
+    0 0 0 2px #C97064,
+    inset 0 0 0 2px rgba(253, 246, 234, 0.3),
+    inset 0 0 12px rgba(0, 0, 0, 0.15),
+    0 6px 18px rgba(140, 63, 54, 0.32);
+  transform: rotate(-3deg);
+  font-family: var(--font-script);
+}
+.seal-chars {
+  display: flex;
+  gap: 6px;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.seal-chars span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 30px;
+  background: rgba(253, 246, 234, 0.08);
+  border-radius: 2px;
+}
+.seal-en {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  margin-top: 2px;
+}
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 4px);
+  border-radius: 4px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* compact seal (small footer pill) */
+.seal--compact {
+  transform: rotate(-3deg) scale(0.78);
+}
+
+/* ============================================================
+   Curtain reveal (used when boss is defeated)
+   ============================================================ */
+@keyframes curtain-flash {
+  0%, 100% { opacity: 0; }
+  20% { opacity: 1; }
+}
+@keyframes curtain-l {
+  from { transform: translateX(0); }
+  to { transform: translateX(-105%); }
+}
+@keyframes curtain-r {
+  from { transform: translateX(0); }
+  to { transform: translateX(105%); }
+}
+@keyframes curtain-content {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.curtain-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  isolation: isolate;
+}
+.curtain-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle, #FDF6EA 0%, #E8A6A1 60%, transparent 100%);
+  pointer-events: none;
+  animation: curtain-flash 1.2s ease-out forwards;
+}
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(90deg,
+      #6B2F28 0 14px, #8C3F36 14px 28px,
+      #A85248 28px 42px, #8C3F36 42px 56px),
+    linear-gradient(180deg, #8C3F36 0%, #5A241F 100%);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
+}
+.curtain.l {
+  left: 0;
+  animation: curtain-l 1.4s 1.0s cubic-bezier(0.6, 0.05, 0.3, 1) forwards;
+}
+.curtain.r {
+  right: 0;
+  animation: curtain-r 1.4s 1.0s cubic-bezier(0.6, 0.05, 0.3, 1) forwards;
+}
+.curtain-content {
+  position: relative;
+  z-index: 1;
+  animation: curtain-content 0.8s 1.7s ease-out backwards;
+}
+.curtain-stamp {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 5;
+  animation: curtain-content 0.5s 2.4s ease-out backwards;
+}
+
+/* ============================================================
+   Reveal-on-scroll
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

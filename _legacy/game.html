@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#15110C">
+  <title>听蕾蕾保平安 · A Miami Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.1.0/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="game-body">
+  <a href="index.html" class="game-back" aria-label="返回">←</a>
+  <div id="game-container"></div>
+  <div id="game-loading">加 载 中…</div>
+
+  <!-- DOM chrome layered above the Phaser canvas -->
+  <div id="game-overlay" aria-hidden="true">
+    <div class="overlay-frame">
+      <!-- HUD: hp + stage chip + xp pill -->
+      <div class="hud-hp" id="hud-hp" hidden>
+        <span>HP</span>
+        <span class="hp-pips" id="hp-pips"></span>
+      </div>
+      <div class="hud-stage" id="hud-stage" hidden>
+        <span><strong id="hud-stage-num">CH 1</strong></span>
+        <span id="hud-level">LV 1</span>
+      </div>
+      <div class="hud-boss" id="hud-boss">
+        <div class="boss-name" id="hud-boss-name">·</div>
+        <div class="boss-bar"><div class="boss-fill" id="hud-boss-fill" style="width:100%"></div></div>
+      </div>
+      <div class="drop-toast-wrap" id="drop-toast-wrap"></div>
+      <div class="hud-xp" id="hud-xp" hidden>
+        <span>XP</span>
+        <span class="xp-bar"><span class="xp-fill" id="xp-fill" style="width:0%"></span></span>
+        <span id="xp-text">0 / 6</span>
+      </div>
+
+      <!-- boss splash card -->
+      <div class="boss-card" id="boss-card">
+        <div class="label" id="boss-card-label">BOSS · 第一章</div>
+        <div class="name" id="boss-card-name">·</div>
+        <div class="stage" id="boss-card-stage">·</div>
+        <div class="flavor" id="boss-card-flavor">·</div>
+      </div>
+
+      <!-- stage transition page-turn -->
+      <div class="stage-curl" id="stage-curl" hidden>
+        <div class="ch" id="stage-curl-ch">Stage 1</div>
+        <div class="nm" id="stage-curl-nm">·</div>
+        <div class="sub" id="stage-curl-sub">·</div>
+      </div>
+
+      <!-- upgrade picker -->
+      <div class="upgrade-overlay" id="upgrade-overlay" hidden>
+        <h3>升 · 级 · 了</h3>
+        <div class="sub">level up · pick one</div>
+        <div class="upgrade-cards" id="upgrade-cards"></div>
+      </div>
+
+      <!-- end screens -->
+      <div class="end-screen" id="end-screen" hidden></div>
+
+      <!-- curtain reveal (only on win) -->
+      <div class="unlock-curtain" id="unlock-curtain" hidden>
+        <div class="curtain-flash"></div>
+        <div class="curtain l"></div>
+        <div class="curtain r"></div>
+        <div class="curtain-content">
+          <div class="unlock-eyebrow">解 · 锁</div>
+          <div class="unlock-title">回家的路<br>已经亮了</div>
+          <div class="unlock-script">蕾蕾的信 · 已解锁</div>
+        </div>
+        <div class="unlock-stamp">
+          <span class="seal seal--compact">
+            <span class="seal-chars">
+              <span>听</span><span>蕾</span><span>蕾</span><span>保</span><span>平</span><span>安</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+  <script src="js/game/hud.js"></script>
+  <script src="js/game/scenes/BootScene.js"></script>
+  <script src="js/game/scenes/MenuScene.js"></script>
+  <script src="js/game/scenes/PlayScene.js"></script>
+  <script src="js/game/main.js"></script>
+</body>
+</html>
