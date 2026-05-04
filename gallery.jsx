@@ -170,14 +170,6 @@ function Travels() {
         })}
       </div>
 
-      <div className="paper" style={{ marginTop: 22, padding: '14px 16px' }}>
-        <div className="paper-tape" style={{ background: 'rgba(224,179,106,0.55)' }} />
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-2)' }}>
-          每一次出发都是你在查攻略，<br />
-          每一次迷路都是因为你 <i>没</i> 听蕾蕾。<br />
-          但每一段路，因为有你才像旅行 ❀
-        </p>
-      </div>
     </section>
   );
 }
@@ -410,9 +402,6 @@ function AdiVideo() {
       <h2 className="h-display" style={{ fontSize: 36, margin: '0 0 6px' }}>
         阿迪有话对你说
       </h2>
-      <p style={{ color: 'var(--ink-2)', marginBottom: 22 }}>
-        两岁半的小录音师，作品是一句"爸爸我爱你"。
-      </p>
 
       <div className="paper" style={{ padding: 14, position: 'relative' }}>
         <div className="paper-tape" style={{ background: 'rgba(168,192,160,0.55)' }} />
