@@ -183,7 +183,7 @@ function Candles() {
             <p style={{ color: '#F5E9DC', maxWidth: 300, margin: '0 auto', fontSize: 16, lineHeight: 1.9 }}>
               身体健康，<br />
               工作顺心，<br />
-              篮球场上一直有你最爱的位置，<br />
+              吃吃喝喝，开开心心，<br />
               耳机里一直有最对的歌。<br />
               ——<br />
               而我和阿迪，<br />

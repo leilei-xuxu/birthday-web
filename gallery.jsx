@@ -371,7 +371,7 @@ function OpenedLetter() {
           十二年了——从你在迈阿密第一次跟我说话，到现在阿迪已经会喊你"爸爸"。
         </p>
         <p style={{ fontSize: 16, color: 'var(--ink)', marginBottom: 14 }}>
-          谢谢你做了五年我的朋友，再做了一辈子的我的人。<br />
+          谢谢你做了五年我的朋友，再到我们一起携手，这么多年谢谢你一直包容蕾蕾爱蕾蕾。<br />
           谢谢你把"听蕾蕾保平安"当成人生信条 :)
         </p>
         <p style={{ fontSize: 16, color: 'var(--ink)', marginBottom: 14 }}>
